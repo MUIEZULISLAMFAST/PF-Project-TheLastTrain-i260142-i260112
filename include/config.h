@@ -56,5 +56,7 @@ const int SCORE_PREPARE_TRAIN       = 100;
 const int SCORE_MISSION_VICTORY     = 100;
 // 
 //self declared beause we need it in many function s
-const int MAX_SCORE = 520;
+const int MAX_SCORE=520;
+//self declared
+const int MAX_EMERGENCY_TRIPS=3;
 #endif // CONFIG_H

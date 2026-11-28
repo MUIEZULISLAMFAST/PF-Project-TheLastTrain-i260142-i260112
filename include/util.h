@@ -7,7 +7,7 @@ void trimWhitespace(char* str);
 bool stringEquals(const char* a, const char* b);
 void printHeader(const char* title);
 void clearScreen();
-
+int validateInput(const char* display,int minimum,int maximum,int& input);
 
 
 #endif // UTIL_H

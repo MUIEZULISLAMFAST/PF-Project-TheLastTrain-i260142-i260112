@@ -14,5 +14,5 @@ void renderRoomDetails(int floor, int room,
 
 void renderAsciiBuilding(int playerFloor, int playerRoom);
 void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES]);
-
+void printStatusBar(int floor, int room, int energy,int time, int score, bool inspected);
 #endif // VIEWER_IFACE_H

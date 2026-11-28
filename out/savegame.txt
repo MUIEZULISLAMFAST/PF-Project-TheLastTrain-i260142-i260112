@@ -1,0 +1,50 @@
+========================================
+ LAST TRAIN : RECOVERY LOG           
+========================================
+---Operator Location---
+Floor: 1
+Room: 1
+
+---Survival Metrices---
+Energy: 100
+Time: 50
+Score: 0
+
+---Equipment Manifest---
+Inventory:
+---Mission CheckPoint---
+Objectives 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+---Faculty Status---
+EmergencyTrips: 2
+---Building State---
+Entity Counts:
+0 1 0 1 
+0 0 1 0 
+0 2 1 2 
+1 2 1 0 
+2 0 1 1 
+Room Entities:
+          
+ <        
+          
+ )        
+          
+          
+ \        
+          
+          
+ 4 *      
+ ~        
+ ; (      
+ !        
+ % $      
+ 2        
+          
+ 7 ^      
+          
+ @        
+ &        
+
+========================================
+ End Of Recovery Log           
+========================================

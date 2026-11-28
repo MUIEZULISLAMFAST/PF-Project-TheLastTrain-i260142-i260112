@@ -41,16 +41,16 @@ str[k]='\0';
 // declaring with "" c++ automactically add the '\0' at the end to recognize the end of string the c++ only memorizes the address of first letter of string and ends the string when it reads the '\0' there.
 }
 // function 2 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-int clampInt(int val, int minVal, int maxVal){
-    // if user accidently enter minval and maxval in wrong parameter so to handle that edge case
-if (minVal>maxVal){
-    // temporary variable to store minval so that its value cannot be lost 
-    int instant=minVal;
-    minVal=maxVal;
-    maxVal=instant;
+int clampInt(int val, int minimum, int maximum){
+    // if user accidently enter minimum and maximum in wrong parameter so to handle that edge case
+if (minimum>maximum){
+    // temporary variable to store minimum so that its value cannot be lost 
+    int instant=minimum;
+    minimum=maximum;
+    maximum=instant;
 }
 // use of tenary and apply neccessary condition to keep int in bound 
-val=(val>maxVal) ? maxVal : (val<minVal) ?  minVal : val;
+val=(val>maximum) ? maximum : (val<minimum) ?  minimum : val;
 return val;
 } 
 /* function2
@@ -122,5 +122,27 @@ void clearScreen(){
 //   \033	Escape character
 //    [2J	Clear the terminal screen
 //    [H	Move cursor to the top-left corner
-cout<<"\033[2J\033[H";
+cout<<"\033[3J\033[2J\033[H";
 }
+
+//self declared function to tackle with theinputs inputs user will enter
+int validateInput(const char* display,int minimum,int maximum,int& input){
+    cout<<display;
+    cin >> input;
+    if (cin.fail()){
+        if (cin.eof()){
+            return -1;
+        }
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout<<"Invalid input. Please enter a number."<<endl;
+        return 0;
+    }
+    if(input<minimum || input>maximum){
+        cin.ignore(1000,'\n');
+        cout<<"Number out of range. Try again."<<endl;
+        return 0;
+    }
+    cin.ignore(1000,'\n');
+    return 1;
+} 

@@ -10,15 +10,11 @@ void renderDashboard(int playerFloor, int playerRoom,
                      int energy, int time, int score,
                      const char inventory[MAX_INVENTORY_CAPACITY],
                      int inventoryCount, int emergencyTripsLeft){
-    cout<<"\n";
-    cout<<setfill('=')<<setw(14)<<""<<" PLAYER DASHBOARD "<<setfill('=')<<setw(14)<<""<<endl;
-    cout<<"Location          : Floor "<<playerFloor
-        <<" | Room "<<playerRoom<<endl;
-    cout<<"Score             : "<<score<<endl;
-    cout<<"Energy            : "<<energy<<"/"<<MAX_ENERGY<<endl;
-    cout<<"Remaining Time    : "<<time<<"/"<<MAX_TIME<<endl;
-    cout<<"Emergency Trips   : "<<emergencyTripsLeft<<endl;
-    cout<<"Inventory         : ";
+    cout << "========== PLAYER ==========" << endl;
+    cout<<"Location: Floor "<<playerFloor<<" | Room "<<playerRoom<<endl;
+
+    cout<<"ENERGY: "<<energy<<"/"<<MAX_ENERGY<<" | TIME: "<<time<<"/"<<MAX_TIME<<" | SCORE: "<<score<<" | TRIPS: "<<emergencyTripsLeft<<endl;
+    cout << "Items: ";
     if (inventoryCount==0){
         cout<<"Empty";
     }
@@ -31,15 +27,47 @@ void renderDashboard(int playerFloor, int playerRoom,
         }
     }
     cout<<endl;
-    cout <<setfill('=')<<setw(40)<<""<<endl;
+    cout<<"----------------------------------------"<<endl;
 }
-
+//self declared function to make the display as compact as possible 
+void printStatusBar(int floor, int room, int energy,int time, int score, bool inspected){
+    const char* roomNames[NUM_FLOORS][ROOMS_PER_FLOOR]={
+        {"Entrance Lobby", "Reception", "Waiting Area", "Utility Room"},
+        {"Lounge", "Archive", "Lab", "Meeting Room"},
+        {"Stairwell Annex", "Security Vestibule", "Animal Room", "Control Room"},
+        {"First Aid Station", "Medical Room", "Maintenance Corridor", "Office"},
+        {"Security Room", "Train Boarding Platform", "Storage Room", "Observation Deck"}
+    };
+    cout<< "----------------------------------------"<<endl;
+    cout<<"Floor "<<floor<<" | Room "<<room<<" - "<<roomNames[floor-1][room-1];
+    if (inspected){
+        cout<<" [Inspected]"<<endl;
+    }
+    else{
+        cout<<" [Not Inspected]"<<endl;
+    }
+    cout<<"Energy: "<<energy<<"/"<<MAX_ENERGY<<" | Time: "<<time<<"/"<<MAX_TIME<<" | Score: "<<score<<endl;
+    if (energy <= 20){
+        cout<<"WARNING: Energy is critically low!"<<endl;
+    }
+    else if(energy<=40){
+        cout<<"NOTICE: Energy is getting low!"<<endl;
+    }
+    if(time<=10){
+        cout << "WARNING: Time is almost over!" << endl;
+    }
+    if(energy>40 && time>10){
+        cout<<"System Status: NORMAL"<<endl;
+    }
+    else{
+        cout<<"System Status: EMERGENCY"<<endl;
+    }
+    cout<<"----------------------------------------"<<endl;
+}
 void renderRoomDetails(int currentFloor, int currentRoom,
                        const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                        int totalEntities){
-    cout<<"\n";
-    cout<<setw(42)<<"ROOM SCANNER"<<endl;
-    cout<<setfill('=')<<setw(42)<<""<<endl;
+    cout << "----- ROOM SCANNER -----" << endl;
     //valiadting the parameters of function as per our decison
     if (currentFloor<1 || currentFloor>NUM_FLOORS || currentRoom<1 || currentRoom> ROOMS_PER_FLOOR){
         cout<<"Invalid room location!"<<endl;
@@ -51,6 +79,14 @@ void renderRoomDetails(int currentFloor, int currentRoom,
         return;
     }
     cout<<left<<setw(19)<<"Location"<< ": Floor "<<currentFloor<<" - Room "<<currentRoom<<endl;
+    const char* roomNames[NUM_FLOORS][ROOMS_PER_FLOOR]={
+    {"Entrance Lobby", "Reception", "Waiting Area", "Utility Room"},
+    {"Lounge", "Archive", "Lab", "Meeting Room"},
+    {"Stairwell Annex", "Security Vestibule", "Animal Room", "Control Room"},
+    {"First Aid Station", "Medical Room", "Maintenance Corridor", "Office"},
+    {"Security Room", "Train Boarding Platform", "Storage Room", "Observation Deck"}
+    };
+    cout<<left<<setw(19)<<"Room Name"<<": "<<roomNames[currentFloor-1][currentRoom-1]<<endl;
     cout<<left<<setw(19)<<"Objects Found"<<": "<<totalEntities<<endl;
     cout<<left<<setw(19)<<"Room Status"<< ": ";
     if (totalEntities==0){
@@ -74,7 +110,7 @@ void renderRoomDetails(int currentFloor, int currentRoom,
             cout<<left<<setw(10)<<k+1<<setw(28)<<getEntityName(currentSymbol)<<endl;
         }
     }
-    cout<<setfill('=')<<setw(42)<<""<<setfill(' ')<<endl;
+    cout << "------------------------" << endl;
 }
 void renderAsciiBuilding(int playerFloor,int playerRoom){
     // Checking functions parameters
@@ -89,12 +125,16 @@ void renderAsciiBuilding(int playerFloor,int playerRoom){
     }
     char line[MAX_LINE_LEN];
     char entityLine[MAX_LINE_LEN];
+    bool inMap=true;
     cout<<endl;
     while(file.getline(line,MAX_LINE_LEN)){
+        if (line[0]=='\0' || line[0]=='\r'){
+            break;
+        }
         cout<<line<<endl;
         // now identifying the entity lines so that we can make entities not visible to player beacuse he cannot be able to enties in each room
         bool roomLine=false;
-        for (int i=0; line[i]!='\0';i++){
+        for (int i=0; inMap && line[i]!='\0'; i++){
             if (line[i]=='F' && line[i+1]>='1' && line[i+1]<='5' && line[i+2]=='-'&& line[i+3]=='R'){
                 roomLine=true;
                 break;
@@ -126,8 +166,9 @@ void renderAsciiBuilding(int playerFloor,int playerRoom){
     }
     file.close();
     cout<<"\n";
-    cout<<"P =Current Position Of Player"<<endl;
-    cout<<"Room entities are hidden until inspection."<<endl;
+    //make structure more compact 
+    cout<<"ROUTES: D=Door | W=Window | L=Locked Door | #=Wall | S=Stairs | L1/L2=Lift"<<endl;
+    cout<<"YOU: P=Current Position | Room entities hidden until inspection"<<endl;
 }
 void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES]){
     const char* objectiveNames[NUM_OBJECTIVES]={

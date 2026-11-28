@@ -73,6 +73,16 @@ bool loadBuildingMap(const char* filename,
     //to check previous line was room label or not 
     bool previousLineStatus=false;
     while(file.getline(line,MAX_LINE_LEN)){
+        int len=0;
+        while (line[len]!='\0') {
+            len++;
+        }
+        if (len>0 && line[len-1]=='\r'){
+            line[len-1]='\0';
+        }
+        if (line[0]=='\0'){
+            break;
+        }
         if (previousLineStatus) {
             if ((previousFloor<0)||(previousFloor>=NUM_FLOORS)){
                 return false;
@@ -81,7 +91,14 @@ bool loadBuildingMap(const char* filename,
             while (line[lineLength]!='\0') {
                 lineLength++;
             }
-            for (int i=0; line[i]!='\0';i++){
+            int mapEnd = lineLength;
+            for (int k=roomLabelPositions[previousFloor][ROOMS_PER_FLOOR-1];k< lineLength;k++){
+            if (line[k]=='|'){
+                mapEnd=k+1; 
+                break; 
+            }
+            }
+            for (int i=0;i<mapEnd;i++){
             int roomIndex =-1;
             char current =line[i];
             bool Entity_validator = (current==ENT_MASTER_KEY) || (current==ENT_ENERGY_PACK) || ( current==ENT_EMERGENCY_TOOLKIT) || (current==ENT_CLUE_4) ||(current==ENT_FUSE) ||(current==ENT_CAT) ||(current==ENT_CONTROL_PANEL) ||(current==ENT_LIFT_PASS) ||(current==ENT_PASSENGER) ||(current==ENT_MEDICAL_KIT) ||(current==ENT_EMERGENCY_CARD) ||(current==ENT_CLUE_2) ||(current==ENT_CLUE_7) ||(current==ENT_CABINET_TRAIN_KEY) ||(current==ENT_CAT_CARRIER) ||(current==ENT_OBSERVATION_TOKEN);
@@ -282,7 +299,7 @@ bool loadInitialState(const char* filename,
     int tempTime=0;
     int tempScore=0;
     int tempInventoryCount=0;
-    int tempEmergencyTripsLeft=0;
+    int tempEmergencyTripsLeft=MAX_EMERGENCY_TRIPS;
     char tempInventory[MAX_INVENTORY_CAPACITY]={};
     bool tempObjectives[NUM_OBJECTIVES]={};
     ifstream file(filename);
@@ -296,7 +313,6 @@ bool loadInitialState(const char* filename,
         tempObjectives[i] = false;
     }
     tempInventoryCount=0;
-    tempEmergencyTripsLeft=0;
     while(file.getline(line,MAX_LINE_LEN)){
        trimWhitespace(line);
        int k=0;

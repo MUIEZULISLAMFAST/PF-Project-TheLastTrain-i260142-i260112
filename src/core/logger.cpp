@@ -61,7 +61,7 @@ file<<"\n---Faculty Status---"<<endl;
 file<<"EmergencyTrips: "<<emergencyTripsLeft<<endl;
 //now storing entity counts in building state
 file<<"---Building State---"<<endl;
-file<<"Entity Counts:";
+file<<"Entity Counts:"<<endl;
 for(int i=0;i<NUM_FLOORS;i++){
     for(int j=0;j<ROOMS_PER_FLOOR;j++){
         file<<entityCounts[i][j]<<" ";
@@ -70,7 +70,7 @@ for(int i=0;i<NUM_FLOORS;i++){
     file<<"\n";
 }
 //saving all rooms entities 
-file<<"Room Entities:";
+file<<"Room Entities:"<<endl;
 for(int i=0;i<NUM_FLOORS;i++){
     for(int j=0;j<ROOMS_PER_FLOOR;j++){
         for(int k=0;k<MAX_ENTITIES_PER_ROOM;k++){
@@ -89,7 +89,7 @@ file.close();
 //checking weather saving failed or not 
 return !file.fail();
 }
-
+bool loadGameStateFromFile(const char* filename,
                            int& playerFloor, int& playerRoom,
                            int& energy, int& time, int& score,
                            char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
@@ -125,7 +125,7 @@ return !file.fail();
     bool facultyFound=false;
     bool buildingFound=false;
     // now we are reading file line by line till the file is not finished 
-while (file.getline(line, MAX_LINE_LEN)){
+    while (file.getline(line, MAX_LINE_LEN)){
     // finding heading of operator location 
     if (stringEquals(line,"---Operator Location---")){
         //checking if reading line got not successfull

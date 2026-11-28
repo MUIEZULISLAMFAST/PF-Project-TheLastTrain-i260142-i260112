@@ -398,7 +398,7 @@ bool handleInspectCommand(int currentFloor, int currentRoom,
                           int& energy, int& time,
                           const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                           int entityCount,
-                          bool /objectives/[NUM_OBJECTIVES], int& /score/){
+                          bool /*objectives*/[NUM_OBJECTIVES], int& /*score*/){
 //validation of current location parameter to function 
 if(currentFloor<1 || currentFloor>NUM_FLOORS || currentRoom>ROOMS_PER_FLOOR ||currentRoom<1){
     cout<<"Invalid Current Location";

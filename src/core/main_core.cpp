@@ -3,17 +3,18 @@
 #include "logger.h"
 #include "viewer_iface.h"
 #include "config.h"
+#include "util.h"
 #include <iostream>
-
+using namespace std;
 int main() {
     // Player State Primitives
-    int playerFloor = 1;
-    int playerRoom = 1;
+    int playerFloor;
+    int playerRoom;
     int energy = INITIAL_ENERGY;
     int time = INITIAL_TIME;
     int score = INITIAL_SCORE;
-    
-    char inventory[MAX_INVENTORY_CAPACITY];
+
+    char inventory[MAX_INVENTORY_CAPACITY]={};
     int inventoryCount = 0;
     int emergencyTripsLeft = 0;
 
@@ -32,13 +33,67 @@ int main() {
         std::cerr << "Error: Could not load " << mapFile << "\n";
         return 1;
     }
-
+    int gameChoice;
+    bool validChoice = false;
+    while(!validChoice){
+        cout<<"\n========== GAME MENU =========="<<endl;
+        cout<<"1. New Game"<<endl;
+        cout<<"2. Continue Saved Game"<<endl;
+        int status = validateInput("Enter your choice: ", 1,2,gameChoice);
+        if(status==-1){
+           return 0;
+        }
+        if(status==0){ 
+            continue;
+        }
+        if(gameChoice==1 || gameChoice==2){
+            validChoice=true;
+        }
+        else{
+            cout<<"Choose 1 or 2."<<endl;
+        }
+    }
+    if(gameChoice==1){
+    bool validStartingRoom = false;
+    while(!validStartingRoom){
+    cout<<"Choose starting floor (1-"<<NUM_FLOORS<<"): ";
+    int status=validateInput("Enter starting floor: ", 1, NUM_FLOORS, playerFloor);
+    if(status==-1){
+        return 0; 
+    }
+    if(status==0){
+        continue;
+    }
+    cout<<"Choose starting room (1-"<<ROOMS_PER_FLOOR<<"): ";
+    status=validateInput("Enter starting room: ", 1, ROOMS_PER_FLOOR, playerRoom);
+    if(status==-1){
+    return 0;
+    }
+    if(status==0){
+    continue;
+    }
+    if(playerFloor<1 || playerFloor>NUM_FLOORS ||
+       playerRoom<1 || playerRoom>ROOMS_PER_FLOOR){
+        cout<<"Invalid floor or room. Try again."<<endl;
+    }
+    else if(!validateStartingRoom(playerFloor,playerRoom,horizontalConn)){
+        cout<<"You would be trapped there. Choose another room."<<endl;
+    }
+    else{
+        validStartingRoom=true;
+    }
+    }
+    cin.ignore(1000,'\n');
     if (!loadInitialState(initStateFile, playerFloor, playerRoom, energy, time, score,
                           inventory, inventoryCount, objectives, emergencyTripsLeft)) {
         std::cerr << "Error: Could not load " << initStateFile << "\n";
         return 1;
-    }
-
+    }}
+    else if(gameChoice==2){
+    if(!loadGameStateFromFile("out/savegame.txt",playerFloor, playerRoom,energy, time, score,inventory, inventoryCount,objectives, emergencyTripsLeft,roomEntities, entityCounts)){
+        cout<<"No valid save found."<<endl;
+        return 1;
+    }}
     std::cout << "===========================================\n";
     std::cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
     std::cout << "===========================================\n";
