@@ -90,7 +90,6 @@ file.close();
 return !file.fail();
 }
 
-bool loadGameStateFromFile(const char* filename,
                            int& playerFloor, int& playerRoom,
                            int& energy, int& time, int& score,
                            char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
@@ -406,3 +405,89 @@ if (instantFloor<1 || instantFloor>NUM_FLOORS || instantRoom<1 || instantRoom> R
     return true;
 }
 //function for writing game summary
+void writeGameSummaryReport(const char* filename,
+                            int score, int remainingEnergy, int remainingTime,
+                            const bool objectives[NUM_OBJECTIVES], bool victory){
+if(filename==nullptr || score<0 || score>MAX_SCORE || remainingEnergy<0 || remainingEnergy>MAX_ENERGY || remainingTime<0 || remainingTime>MAX_TIME || objectives==nullptr){
+    return;
+}
+//making array of objective names exactly on same order as original objectives[] also the actual array doest store their name it just store status like true or false
+const char* objectiveNames[NUM_OBJECTIVES]={
+        "Master Key","Clue 4","Clue 2","Clue 7","Cabinet Unlocked","Train Key","Fuse Collected","Fuse Installed","Lift Pass","Lift 2 Activated","Passenger Rescued",
+        "Cat Carrier","Cat Secured","Train Prepared","Mission Won","Mission Failed"
+    };
+ofstream file(filename);
+if(!file.is_open()){
+    return;
+}
+
+//counting objectives that are completed 
+int completedObjectives=0;
+int remainingObjectives=0;
+int i=0;
+//objectives-2 because we want to exclude the last two those are mission win or mission fail 
+while(i<NUM_OBJECTIVES-2){
+    if(objectives[i]==true){
+        completedObjectives+=1;
+    }
+    i++;
+}
+//finding remaining objectives 
+remainingObjectives=(NUM_OBJECTIVES-2)-completedObjectives;
+//now writing the diplay header
+file<<setfill('=')<<setw(40)<<""<<endl;
+file<<setfill(' ')<<setw(10)<<" LAST TRAIN : GAME SUMMARY REPORT "<<endl;
+file<<setfill('=')<<setw(40)<<""<<endl;
+
+//now writing game result to file
+    file<<"--- Mission Result ---"<<endl;
+    if (victory==true){
+        file<<"Result: VICTORY"<<endl;
+    }
+    else{
+        file<<"Result: DEFEAT"<<endl;
+    }
+    // Writing final report
+    file<<"\n";
+    file<<"--- Final Statistics ---"<<endl;
+    file<<"Final Score: " << score<<endl;
+    file<<"Remaining Energy: "<<remainingEnergy<<endl;
+    file<<"Remaining Time: "<<remainingTime<<endl;
+    // Writing the brief summary of objectives 
+    file<<"\n--- Objective Summary ---"<<endl;
+    file << "Completed Objectives: "<<completedObjectives<< endl;
+    file << "Pending Objectives: "<<remainingObjectives<<endl;
+    // now displaying player the objectives that are complete
+    file<<"\n--- Completed Objectives ---"<<endl;
+    bool foundCompleted=false;
+    for (int i=0;i<NUM_OBJECTIVES-2;i++){
+        if (objectives[i] == true){
+            file<<"[COMPLETED] "<<objectiveNames[i]<<endl;
+            foundCompleted=true;
+        }
+    }
+    if(foundCompleted==false){
+        file<<"No objectives completed."<<endl;
+    }
+    // Displaying player pending objectives 
+    file<<"\n--- Pending Objectives ---"<<endl;
+    bool foundPending=false;
+    for(int i=0;i<NUM_OBJECTIVES-2;i++){
+        if (objectives[i]==false){
+            file<<"[PENDING] "<< objectiveNames[i] << endl;
+            foundPending = true;
+        }
+    }
+    if(foundPending==false){
+        file<<"No pending objectives found."<<endl;
+    }
+    file<<"\n";
+    file<<setfill('=')<<setw(45)<<""<<endl;
+    file<<setfill(' ')<<setw(10)<<" END OF GAME SUMMARY REPORT " << endl;
+    file<<setfill('=')<<setw(45)<<""<<endl;
+    // Closing file after committing all changes 
+    file.close();
+    if(file.fail()){
+        return;
+    }
+}
