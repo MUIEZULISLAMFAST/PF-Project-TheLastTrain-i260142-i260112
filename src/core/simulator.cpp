@@ -26,7 +26,7 @@ if(inventory==nullptr || objectives==nullptr || horizontalConn==nullptr || roomE
     return ;
 }
 //checking validity of all variables  
-if (playerFloor>NUM_FLOORS || playerFloor<1 || playerRoom>ROOMS_PER_FLOOR || playerRoom<1 || energy>MAX_ENERGY || energy<0 || time<0 || time>MAX_TIME || inventoryCount>MAX_INVENTORY_CAPACITY || inventoryCount<0 || emergencyTripsLeft >2 || emergencyTripsLeft<0 || score<0 || score>MAX_SCORE){
+if (playerFloor>NUM_FLOORS || playerFloor<1 || playerRoom>ROOMS_PER_FLOOR || playerRoom<1 || energy>MAX_ENERGY || energy<0 || time<0 || time>MAX_TIME || inventoryCount>MAX_INVENTORY_CAPACITY || inventoryCount<0 || emergencyTripsLeft >MAX_EMERGENCY_TRIPS || emergencyTripsLeft<0 || score<0 || score>MAX_SCORE){
   cout<<"Invalid Initial State";
   return;
 }
@@ -39,13 +39,10 @@ for(int i=0; i<NUM_FLOORS;i++){
         }
     }
 }
-//validating starting room and floor
-if(!validateStartingRoom(playerFloor,playerRoom,horizontalConn)){
-    cout<<"invalid starting room";
-    return;
-}
+//validating starting room and floor not there because only user entered room should be checked not the save on we have validation in main 
 //after all validation now runn the game
 bool runningStatus=true;
+bool inspected[NUM_FLOORS][ROOMS_PER_FLOOR]={};
 //we want it beacuse we want player to perform multiple actions e.g move, inspect,collect item etc etc 
 while(runningStatus){
     //this function checks weather game has ended or not 
@@ -63,59 +60,50 @@ while(runningStatus){
     }
     //function for printing header------
     clearScreen();
-    printHeader("THE LAST TRAIN");
-    cout<< "       EMERGENCY EVACUATION SIMULATION" << endl;
-    cout<<"\n";
-    renderDashboard(playerFloor,playerRoom,energy,time,score,inventory,inventoryCount,emergencyTripsLeft);
-    //this functions job is to display current status of player e.g floor and room , energy etc etc
-    cout<<"\n";
-    renderAsciiBuilding(playerFloor,playerRoom);
-    //this function displays the original ascii bulding map 
-    cout<<"\n";
-    renderRoomDetails(playerFloor,playerRoom,roomEntities,entityCounts[playerFloor-1][playerRoom-1]);
-    cout<<"\n";
+    printStatusBar(playerFloor, playerRoom, energy, time, score,inspected[playerFloor-1][playerRoom-1]);
+    renderAsciiBuilding(playerFloor, playerRoom);
     //this display information regarding current room
     //roomentities complete 3D array
     //entitycounts this select entity count for players current room
     //displaying the menu to player in game 
-    cout<<"============GAME CONTROLS==========="<<endl;
-    cout<<"\n1. Move to another room"<<endl;
-    cout<<"2. Inspect current room"<<endl;
-    cout<<"3. Collect item"<<endl;
-    cout<<"4. Use an inventory item"<<endl;
-    cout<<"5. Unlock cabniet"<<endl;
-    cout<<"6. View Objectives"<<endl;
-    cout<<"7. Save game"<<endl;
-    cout<<"8. Quit game"<<endl;
-    cout<<"================================="<<endl;
-    cout<<"Enter command : ";
-    int choice;
-    if (!(cin>>choice)){
-        //clear the cin faliure 
-        cin.clear();
-        //clear rthe buffer value of cin
-        cin.ignore(1000,'\n');
-        cout<<"\nInvalid input. Enter a number from 1 to 8."<<endl;
-        //put loop directly to next iteration 
-        continue;
+    cout<<"\n----------- GAME MENU -----------"<<endl;
+    cout<<"1. Move       2. Inspect       3. Interact"<<endl;
+    cout<<"4. Inventory  5. Objectives    6. Save Game"<<endl; 
+    cout<<"7. Load Game  8. Help           9. View Map"<<endl;
+    cout<<"----------------------------------"<<endl;
+    //Valid input: proceeds to the correct case.
+    //Invalid input: sets choice to -1, so the default case handles it.
+    //EOF: stops the game loop cleanly.
+    int choice=-1;
+    int status=validateInput("Enter choice: ", 0, 9, choice);
+    if(status==-1){
+    runningStatus=false;
+    break;
+    }
+    if(status==0){
+    choice=-1;
     }
     // using switch for menu 
     switch(choice){
     case 1:{
     int targetFloor,targetRoom;
-    cout<<"\nEnter destination floor : ";
-    if(!(cin>>targetFloor)){
-        cin.clear();
-        cin.ignore(1000,'\n');
-        cout<<"Invalid floor input"<<endl;
-        break;
+    int validation=validateInput("Enter target floor: ",1,NUM_FLOORS,targetFloor);
+    if(validation == -1){
+    runningStatus = false;
+    break;
     }
-    cout<<"Enter destination room : ";
-    if(!(cin>>targetRoom)){
-        cin.clear();
-        cin.ignore(1000,'\n');
-        cout<<"Invalid room input."<<endl;
-        break;
+    if(validation==0){
+    cout<<"Invalid floor."<<endl;
+    break;
+    }
+    int status=validateInput("Enter target room: ",1,ROOMS_PER_FLOOR,targetRoom);
+    if(status==-1){
+    runningStatus=false;
+    break;
+    }
+    if(status==0){
+    cout<<"Invalid room."<<endl;
+    break;
     }
     //validation of data took from user recently
     if(targetFloor<1 || targetFloor>NUM_FLOORS || targetRoom<1|| targetRoom>ROOMS_PER_FLOOR){
@@ -128,9 +116,16 @@ while(runningStatus){
     //objective[9] is liftoperational20
     case 2:
     //the inspection handeler process inspection , resource costs , and anyother applicable rewars
-    handleInspectCommand(playerFloor,playerRoom,energy,time,roomEntities,entityCounts[playerFloor-1][playerRoom-1],objectives,score);
+    if(handleInspectCommand(playerFloor,playerRoom,energy,time,roomEntities,entityCounts[playerFloor-1][playerRoom-1],objectives,score)){
+        inspected[playerFloor-1][playerRoom-1]=true;
+    }
     break;
-    case 3 :{
+    case 3:{
+    //but before we should make sure that the room already not inspected
+    if(!inspected[playerFloor-1][playerRoom-1]){
+    cout<<"\nInspect this room first."<<endl;
+    break;
+    }
     //first check no of entities in current room 
     int currentCount=entityCounts[playerFloor-1][playerRoom-1];
     //if no entity then breaks with suitable statment
@@ -146,14 +141,14 @@ while(runningStatus){
         cout<<i+1<<". "<<getEntityName(item)<<endl;
     }
     //asking user to select what he wants 
-    cout<<"Select item no : ";
     int selected;
-    //vallidating choice
-    if(!(cin>>selected)){
-        cin.clear();
-        cin.ignore(1000,'\n');
-        cout<<"Invalid selection"<<endl;
+    int status=validateInput("Select item no: ", 1, MAX_ENTITIES_PER_ROOM, selected);
+    if(status==-1){
+        runningStatus = false;
         break;
+    }
+    if(status==0){
+    break;
     }
     //vallidating choice
     if(selected<1 || selected>currentCount){
@@ -175,16 +170,17 @@ while(runningStatus){
     cout<<"\n=================Your Inventory================="<<endl;
     //displaying players inventory
     for(int i=0;i<inventoryCount;i++){
-        cout<<i+1<<". "<<inventory[i]<<endl;
+        cout<<i+1<<". "<<getEntityName(inventory[i])<<endl;
     }
     //let player select item from his inventory
-    cout<<"Select Item number to use: ";
     int selected;
-    if(!(cin>>selected)){
-        cin.clear();
-        cin.ignore(1000,'\n');
-        cout<<"Invalid Selection. "<<endl;
-        break;
+    int status=validateInput("Select item number to use: ", 1, inventoryCount, selected);
+    if(status==-1){
+    runningStatus=false;
+    break;
+    }
+    if(status==0){
+    break;
     }
     //validation of selected inventory item 
     if(selected<1||selected>inventoryCount){
@@ -235,11 +231,25 @@ while(runningStatus){
         runningStatus=false;
         break;
     }
+    //we added this case to show player full dashboared if he wants otherwise we will remain it compact 
+    case 0:{
+        renderDashboard(playerFloor, playerRoom, energy, time, score,inventory, inventoryCount, emergencyTripsLeft);
+        break;
+    }
+    case 9:{   
+        renderAsciiBuilding(playerFloor,playerRoom);
+        break;
+    }
     default:{
-        cout<<"\nInvalid choice. Select an option from 1 to 8."<<endl;
+        cout<<"\nInvalid choice. Select an option from 0 to 9."<<endl;
         break;
 
     }
+    }
+    //if choice is something else then we ask player to press enter and will clear cin error and 
+    if(choice!=8){
+    cout<<"\nPress Enter to continue.....";
+    cin.get();
     }
     //check end conditions again 
     if(checkEndConditions(energy,time,objectives)){
@@ -250,7 +260,7 @@ while(runningStatus){
 }
 }
 //objective 14 corresponds to misiion won and objective [15] to mission fail
-if(objectives[OBJ_MISSION_WON]||objectives[OBJ_MISSION_FAILED]){
+if(objectives[OBJ_MISSION_WON]||objectives[OBJ_MISSION_FAILED] ){
     writeGameSummaryReport("out/game_summary.txt",score,energy,time,objectives,objectives[OBJ_MISSION_WON]);
 }
 }
@@ -296,15 +306,14 @@ else if (currentRoom==1 && targetRoom==1){
     }
     }
 //now checking lift one movement
-else if(currentRoom==3 && targetRoom==3){
-    if((currentFloor==1 && targetFloor==2)||(currentFloor==2 && targetFloor==1)){
+else if((currentRoom==2 || currentRoom==3) &&(targetRoom==2 || targetRoom==3)){
+    if(canUseLift1(currentFloor-1,targetFloor-1)){
         routeType=routeLift1;
     }
 }
-//now checking movement by left2
+//now checking movement by lift2
 else if(currentRoom==4  && targetRoom==4){
-    bool validMove=(currentFloor==2 || currentFloor==4 || currentFloor==5)&&(targetFloor==2 || targetFloor==4 || targetFloor==5);
-    if(validMove){
+    if(canUseLift2(currentFloor-1,targetFloor-1,lift2Operational,emergencyTripsLeft)){
         routeType=routeLift2;
     }
 
@@ -315,13 +324,9 @@ if(routeType==routeInvalid){
     return false;
 } 
 // now check if inventory items make movement possible 
-bool hasMasterKey=false;
 bool hasliftPass=false;
 bool hasemergencyCard=false;
 for(int i=0;i<inventoryCount;i++){
-    if(inventory[i]==ENT_MASTER_KEY){
-        hasMasterKey=true;
-    }
     if(inventory[i]==ENT_LIFT_PASS){
         hasliftPass=true;
     }
@@ -330,7 +335,7 @@ for(int i=0;i<inventoryCount;i++){
     }
 }
 //lock door requirnment
-if(routeType==routeHorizontal && connectionType==CONN_LOCKED_DOOR && !hasMasterKey){
+if(routeType==routeHorizontal && connectionType==CONN_LOCKED_DOOR && !unlockFloor3Door(inventory,inventoryCount)){
     cout<<"Master Key required"<<endl;
     return false;
 }
@@ -393,7 +398,7 @@ bool handleInspectCommand(int currentFloor, int currentRoom,
                           int& energy, int& time,
                           const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                           int entityCount,
-                          bool objectives[NUM_OBJECTIVES], int& score){
+                          bool /objectives/[NUM_OBJECTIVES], int& /score/){
 //validation of current location parameter to function 
 if(currentFloor<1 || currentFloor>NUM_FLOORS || currentRoom>ROOMS_PER_FLOOR ||currentRoom<1){
     cout<<"Invalid Current Location";
@@ -630,6 +635,10 @@ else if(itemSymbol==ENT_FUSE){
     requiredFloor=3;
     requiredRoom=4;
 }
+else if(itemSymbol==ENT_CABINET_TRAIN_KEY){
+    requiredFloor=5;
+    requiredRoom=1;
+}
 else{
     cout<<"This item cannot be used."<<endl;
     return false;
@@ -641,9 +650,20 @@ if(currentFloor!=requiredFloor || currentRoom!=requiredRoom){
 }
 
 //now preventing completing the same objective twice.
-if((itemSymbol==ENT_MEDICAL_KIT && objectives[OBJ_PASSENGER_RESCUED]) || (itemSymbol==ENT_CAT_CARRIER && objectives[OBJ_CAT_SECURED]) || (itemSymbol==ENT_FUSE && objectives[OBJ_FUSE_INSTALLED])){
+if((itemSymbol==ENT_MEDICAL_KIT && objectives[OBJ_PASSENGER_RESCUED]) || (itemSymbol==ENT_CAT_CARRIER && objectives[OBJ_CAT_SECURED]) || (itemSymbol==ENT_FUSE && objectives[OBJ_FUSE_INSTALLED] ) ||(itemSymbol==ENT_CABINET_TRAIN_KEY && objectives[OBJ_TRAIN_PREPARED])){
     cout<<"This objective already has been completed"<<endl;
     return false;
+}
+//Train cannot be prepared until both passenger and cat is not resued
+if(itemSymbol==ENT_CABINET_TRAIN_KEY){
+    if(!objectives[OBJ_PASSENGER_RESCUED]){
+        cout<<"The passenger must be rescued first."<<endl;
+        return false;
+    }
+    if(!objectives[OBJ_CAT_SECURED]){
+        cout<<"The cat must be secured first."<<endl;
+        return false;
+    }
 }
 //check energy and time before performing action
 if(energy<-COST_ITEM_USE_ENERGY||time<-COST_ITEM_USE_TIME){
@@ -669,6 +689,14 @@ else if(itemSymbol==ENT_FUSE){
     }
     cout<<"Fuse installed successfully! "<<endl;
     cout<<"Lift 2 is now operational"<<endl;
+}
+else if(itemSymbol==ENT_CABINET_TRAIN_KEY){
+    objectives[OBJ_TRAIN_PREPARED]=true;
+    applyScoreDelta(score,100);
+    objectives[OBJ_MISSION_WON]=true;
+    applyScoreDelta(score,100);
+    cout<<"Train Sucessfully Prepared!"<<endl;
+    cout<<"Mission Completed! You Have Won!"<<endl;
 }
 //now removing cat carrier and medical kit from inventory fuse is already removed by installfusecontrolpanel
 if(itemSymbol!=ENT_FUSE){
@@ -791,8 +819,6 @@ bool checkEndConditions(int energy, int time, const bool objectives[NUM_OBJECTIV
         //if no ending condition false the nwill return false to indentity that keep game running 
     return false;
     }
-
-
 
 
 
