@@ -270,7 +270,7 @@ bool handleMoveCommand(int targetFloor, int targetRoom,
                        int& currentFloor, int& currentRoom,
                        int& energy, int& time,
                        const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
-                       const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
+                       char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
                        int& emergencyTripsLeft, bool lift2Operational){
 if(horizontalConn==nullptr || inventory==nullptr ||currentFloor<1 || currentFloor>NUM_FLOORS ||
    currentRoom<1 || currentRoom>ROOMS_PER_FLOOR ||inventoryCount<0 || inventoryCount>MAX_INVENTORY_CAPACITY ||emergencyTripsLeft<0 || emergencyTripsLeft>MAX_EMERGENCY_TRIPS ||
@@ -342,9 +342,10 @@ for(int i=0;i<inventoryCount;i++){
     }
 }
 //lock door requirnment
-if(routeType==routeHorizontal && connectionType==CONN_LOCKED_DOOR && !unlockFloor3Door(inventory,inventoryCount)){
-    cout<<"Master Key required"<<endl;
-    return false;
+if(routeType == routeHorizontal && connectionType == CONN_LOCKED_DOOR){
+    if(!unlockFloor3Door(inventory, inventoryCount)){
+        return false;
+    }
 }
 //lift two requirnment checks
 bool emergencyTrip=false;

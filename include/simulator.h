@@ -16,7 +16,7 @@ bool handleMoveCommand(int targetFloor, int targetRoom,
                        int& currentFloor, int& currentRoom,
                        int& energy, int& time,
                        const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
-                       const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
+                       char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
                        int& emergencyTripsLeft, bool lift2Operational);
 
 bool handleInspectCommand(int currentFloor, int currentRoom,

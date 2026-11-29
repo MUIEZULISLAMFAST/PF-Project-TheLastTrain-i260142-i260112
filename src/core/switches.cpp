@@ -1,5 +1,7 @@
 #include "switches.h"
 #include "util.h"
+using namespace std;
+#include<iostream>
 // function 1----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 bool canUseLift1(int fromFloor, int toFloor){
     //first of all floor validation here
@@ -30,29 +32,32 @@ if((fromFloor==1 && toFloor==3) || (fromFloor==1 && toFloor==4) || (fromFloor==3
 return false;
 }
 //function 3-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-bool unlockFloor3Door(const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount){
-    //validation first
-    if (inventory==nullptr){
-        return false;
-    }
-    if(inventoryCount>MAX_INVENTORY_CAPACITY || inventoryCount<0){
-        return false;
-    }
-    bool key=false;
-    for(int i=0; i<inventoryCount;i++){
+bool unlockFloor3Door(char inventory[MAX_INVENTORY_CAPACITY],
+                      int& inventoryCount){
+    bool hasMasterKey = false;
+    for(int i=0; i<inventoryCount; i++){
         if(inventory[i]==ENT_MASTER_KEY){
-            key=true;
+            hasMasterKey=true;
+            break;
         }
     }
-    if(key){
-       return true;
-    }
-    //reject all other casses
-    else{
+    if(!hasMasterKey){
+        cout<<"Master Key required!"<<endl;
         return false;
     }
+    int choice;
+    cout<<"\nLocked door detected!" << endl;
+    cout<<"Use Master Key?" << endl;
+    cout<<"1. Yes" << endl;
+    cout<<"2. No" << endl;
+    cout<<"Enter choice: ";
+    cin>>choice;
+    if(choice!=1){
+        cout<<"Movement cancelled. Master Key retained." << endl;
+        return false;
+    }
+    return true;
 }
-
 //function 4 
 bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
                              bool objectives[NUM_OBJECTIVES], int& score){

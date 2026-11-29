@@ -1,0 +1,36 @@
+========================================
+ LAST TRAIN : GAME SUMMARY REPORT 
+========================================
+--- Mission Result ---
+Result: VICTORY
+
+--- Final Statistics ---
+Final Score: 480
+Remaining Energy: 12
+Remaining Time: 5
+
+--- Objective Summary ---
+Completed Objectives: 10
+Pending Objectives: 4
+
+--- Completed Objectives ---
+[COMPLETED] Master Key
+[COMPLETED] Clue 4
+[COMPLETED] Clue 2
+[COMPLETED] Clue 7
+[COMPLETED] Cabinet Unlocked
+[COMPLETED] Train Key
+[COMPLETED] Passenger Rescued
+[COMPLETED] Cat Carrier
+[COMPLETED] Cat Secured
+[COMPLETED] Train Prepared
+
+--- Pending Objectives ---
+[PENDING] Fuse Collected
+[PENDING] Fuse Installed
+[PENDING] Lift Pass
+[PENDING] Lift 2 Activated
+
+=============================================
+ END OF GAME SUMMARY REPORT 
+=============================================

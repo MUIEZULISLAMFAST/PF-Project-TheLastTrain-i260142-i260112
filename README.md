@@ -1,18 +1,62 @@
-# The Last Train - Programming Fundamentals Project (Procedural / No Structs)
+# The Last Train — CS-1002 Programming Fundamentals
 
-CS-1002: Programming Fundamentals (AI & DS)
+## Project Structure
+- `include/` — Header files
+- `src/core/` — C++ implementation files
+- `data/` — Building map, initial state, and input tests
+- `out/` — Save-game and final summary files
+- `docs/` — Project diagram, flowchart, and console screenshot
+- `presentation/` — Project presentation
 
-## Architecture Overview
-This project strictly follows primitive procedural programming concepts:
-- **No Structs / No OOP**: All variables, game statuses, inventory, and building rooms are stored in primitive types (`int`, `char`, `bool`) and multi-dimensional parallel arrays.
-- `include/`: Modular C++ header definitions (`config.h`, `state.h`, `level.h`, `simulator.h`, `physics.h`, `switches.h`, `logger.h`, `util.h`, `viewer_iface.h`).
-- `src/core/`: Modular implementation files.
-- `data/`: Building map (`building.txt`) and configuration (`initial-state.txt`).
-- `out/`: Runtime save states (`savegame.txt`) and session summary reports (`game_summary.txt`).
-- `docs/`: Blueprint diagrams (`Project_Diagram.jpg`) and documentation.
+## Build and Run
 
-## Build Instructions (g++ C++17)
-```bash
-g++ -std=c++17 -Wall -Wextra -Iinclude src/core/*.cpp -o last_train
-./last_train
+Compile from the project root:
+
+```powershell
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Iinclude src/core/*.cpp -o last_train.exe
 ```
+
+Run:
+
+```powershell
+.\last_train.exe
+```
+
+## Input Testing
+
+Run the prepared tests from the project root:
+
+```powershell
+.\last_train.exe < data\test_invalid_main_menu.txt
+.\last_train.exe < data\test_invalid_start_floor.txt
+.\last_train.exe < data\test_invalid_move_boundary.txt
+.\last_train.exe < data\test_rejected_nonadjacent_move.txt
+.\last_train.exe < data\test_inspect_save_quit.txt
+.\last_train.exe < data\test_continue_saved_game.txt
+```
+
+See `data/README_TESTS.txt` for the purpose and order of each test.
+
+## Determinism Verification
+
+1. Compile the project using the command above.
+2. Run the same deterministic test twice from equivalent initial conditions.
+3. Preserve the first generated `out/savegame.txt` as a reference copy.
+4. Run the identical test again.
+5. Compare both files:
+
+```powershell
+cmd /c fc /b reference_savegame.txt out\savegame.txt
+```
+
+If the files are identical, the command reports that no differences were found.
+
+The same starting state, program build, and player input sequence should produce identical results.
+
+## Presentation
+
+The PowerPoint presentation is stored in `presentation/`.
+
+## Group Members
+- i260142
+- i260112
