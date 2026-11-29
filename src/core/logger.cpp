@@ -126,25 +126,25 @@ bool loadGameStateFromFile(const char* filename,
     bool buildingFound=false;
     // now we are reading file line by line till the file is not finished 
     while (file.getline(line, MAX_LINE_LEN)){
-       int i=0;
-       while(line[i]!='\0'){
-       i++;
-       }
-       if(i>0 && line[i-1]=='\r'){
-       line[i-1]='\0';
-       }
+    int lineLength=0;
+    while(line[lineLength]!='\0'){
+        lineLength++;
+    }
+    if(lineLength>0 && line[lineLength-1]=='\r'){
+        line[lineLength-1]='\0';
+    }
     // finding heading of operator location 
     if (stringEquals(line,"---Operator Location---")){
         //checking if reading line got not successfull
         if (!file.getline(line, MAX_LINE_LEN)){
             return false;
         }
-        int i=0;
-        while(line[i]!='\0'){
-           i++;
+        int locationLength=0;
+        while(line[locationLength]!='\0'){
+           locationLength++;
         }
-        if(i>0&& line[i-1]=='\r'){
-            line[i-1]='\0';
+        if(locationLength>0 && line[locationLength-1]=='\r'){
+           line[locationLength-1]='\0';
         }
         location=0;
         while(line[location]!=':' && line[location]!='\0'){
@@ -501,13 +501,12 @@ if(!file.is_open()){
 //counting objectives that are completed 
 int completedObjectives=0;
 int remainingObjectives=0;
-int i=0;
-//objectives-2 because we want to exclude the last two those are mission win or mission fail 
-while(i<NUM_OBJECTIVES-2){
-    if(objectives[i]==true){
+int objectiveCounter=0;
+while(objectiveCounter<NUM_OBJECTIVES-2){
+    if(objectives[objectiveCounter]==true){
         completedObjectives+=1;
     }
-    i++;
+    objectiveCounter++;
 }
 //finding remaining objectives 
 remainingObjectives=(NUM_OBJECTIVES-2)-completedObjectives;

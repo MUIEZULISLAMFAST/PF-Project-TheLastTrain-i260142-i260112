@@ -97,14 +97,14 @@ while(runningStatus){
     cout<<"Invalid floor."<<endl;
     break;
     }
-    int status=validateInput("Enter target room: ",1,ROOMS_PER_FLOOR,targetRoom);
-    if(status==-1){
-    runningStatus=false;
-    break;
+    int roomStatus=validateInput("Enter target room: ",1,ROOMS_PER_FLOOR,targetRoom);
+    if(roomStatus==-1){
+       runningStatus=false;
+       break;
     }
-    if(status==0){
-    cout<<"Invalid room."<<endl;
-    break;
+    if(roomStatus==0){
+        cout<<"Invalid room."<<endl;
+        break;
     }
     //validation of data took from user recently
     if(targetFloor<1 || targetFloor>NUM_FLOORS || targetRoom<1|| targetRoom>ROOMS_PER_FLOOR){
@@ -143,13 +143,13 @@ while(runningStatus){
     }
     //asking user to select what he wants 
     int selected;
-    int status=validateInput("Select item no: ", 1, MAX_ENTITIES_PER_ROOM, selected);
-    if(status==-1){
+    int collectStatus=validateInput("Select item no: ", 1, MAX_ENTITIES_PER_ROOM, selected);
+    if(collectStatus==-1){
         runningStatus = false;
         break;
     }
-    if(status==0){
-    break;
+    if(collectStatus==0){
+       break;
     }
     //vallidating choice
     if(selected<1 || selected>currentCount){
@@ -175,13 +175,13 @@ while(runningStatus){
     }
     //let player select item from his inventory
     int selected;
-    int status=validateInput("Select item number to use: ", 1, inventoryCount, selected);
-    if(status==-1){
-    runningStatus=false;
-    break;
+    int useStatus=validateInput("Select item number to use: ", 1, inventoryCount, selected);
+    if(useStatus==-1){
+        runningStatus=false;
+        break;
     }
-    if(status==0){
-    break;
+    if(useStatus==0){
+       break;
     }
     //validation of selected inventory item 
     if(selected<1||selected>inventoryCount){
