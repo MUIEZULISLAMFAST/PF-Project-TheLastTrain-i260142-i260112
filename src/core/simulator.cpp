@@ -399,7 +399,7 @@ bool handleInspectCommand(int currentFloor, int currentRoom,
                           int& energy, int& time,
                           const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                           int entityCount,
-                          bool /*objectives*/[NUM_OBJECTIVES], int& /*score*/){
+                          bool objectives[NUM_OBJECTIVES], int& score){
 //validation of current location parameter to function 
 if(currentFloor<1 || currentFloor>NUM_FLOORS || currentRoom>ROOMS_PER_FLOOR ||currentRoom<1){
     cout<<"Invalid Current Location";
@@ -420,16 +420,36 @@ int usefulObjects=0;
 int cluesfound=0;
 int livingEntities=0;
 
-for(int i=0;i<entityCount;i++){
-    char entity=roomEntities[currentFloor-1][currentRoom-1][i];
-    if(entity==ENT_CLUE_7 || entity==ENT_CLUE_4 || entity==ENT_CLUE_2){
-        cluesfound+=1;
+for(int i=0; i<entityCount; i++){
+    char entity = roomEntities[currentFloor-1][currentRoom-1][i];
+    // Check whether the room contains a hidden clue
+    if(entity==ENT_CLUE_4 || entity==ENT_CLUE_2 || entity==ENT_CLUE_7){
+        cluesfound++;
+        int clueObjective=-1;
+        if(entity==ENT_CLUE_4){
+            clueObjective=OBJ_CLUE_4;
+        }
+        else if(entity==ENT_CLUE_2){
+            clueObjective=OBJ_CLUE_2;
+        }
+        else if(entity==ENT_CLUE_7){
+            clueObjective=OBJ_CLUE_7;
+        }
+        // Award points only when the clue is discovered for the first time
+        if(!objectives[clueObjective]){
+            objectives[clueObjective]=true;
+            applyScoreDelta(score, SCORE_CLUE_FOUND);
+            cout<<"New clue discovered: "<<entity<<endl;
+            cout<<"You earned "<<SCORE_CLUE_FOUND<<" points!"<<endl;
+        }
+        else{
+            cout<<"This clue has already been discovered."<<endl;
+        }
     }
-    else if(entity==ENT_CAT || entity==ENT_PASSENGER){
-        //living objects e.g cat / passenger
-        livingEntities+=1;
+    else if(entity == ENT_CAT || entity == ENT_PASSENGER){
+        livingEntities++;
     }
-    else if(entity!=ENT_NONE){
+    else if(entity != ENT_NONE){
         usefulObjects++;
     }
 }
@@ -496,7 +516,7 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
     //using flag
     bool collectable=false;
     //now checking the weather we can collect this entity or not 
-    if(itemSymbol==ENT_MASTER_KEY || itemSymbol==ENT_ENERGY_PACK || itemSymbol==ENT_EMERGENCY_TOOLKIT || itemSymbol==ENT_CLUE_2 || itemSymbol==ENT_CLUE_7 || itemSymbol==ENT_CLUE_4 || itemSymbol==ENT_FUSE || itemSymbol==ENT_LIFT_PASS || itemSymbol==ENT_MEDICAL_KIT || itemSymbol==ENT_EMERGENCY_CARD || itemSymbol==ENT_CABINET_TRAIN_KEY || itemSymbol==ENT_CAT_CARRIER || itemSymbol==ENT_OBSERVATION_TOKEN){
+    if(itemSymbol==ENT_MASTER_KEY || itemSymbol==ENT_ENERGY_PACK || itemSymbol==ENT_EMERGENCY_TOOLKIT ||itemSymbol==ENT_FUSE || itemSymbol==ENT_LIFT_PASS || itemSymbol==ENT_MEDICAL_KIT || itemSymbol==ENT_EMERGENCY_CARD || itemSymbol==ENT_CABINET_TRAIN_KEY || itemSymbol==ENT_CAT_CARRIER || itemSymbol==ENT_OBSERVATION_TOKEN){
         //if entites are from above list then it is collectable
         collectable=true;
     }
@@ -554,19 +574,6 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
     else if(itemSymbol==ENT_MASTER_KEY){
         objectives[OBJ_MASTER_KEY]=true;
         score+=SCORE_KEY_COLLECT;
-    }
-    else if(itemSymbol==ENT_CLUE_4){
-        objectives[OBJ_CLUE_4]=true;
-        //this one also has score to complete objective so 
-        score+=SCORE_CLUE_FOUND;
-    }
-    else if(itemSymbol==ENT_CLUE_2){
-        objectives[OBJ_CLUE_2]=true;
-        score+=SCORE_CLUE_FOUND;
-    }
-    else if(itemSymbol==ENT_CLUE_7){
-        objectives[OBJ_CLUE_7]=true;
-        score+=SCORE_CLUE_FOUND;
     }
     else if(itemSymbol==ENT_LIFT_PASS){
         objectives[OBJ_LIFT_PASS]=true;

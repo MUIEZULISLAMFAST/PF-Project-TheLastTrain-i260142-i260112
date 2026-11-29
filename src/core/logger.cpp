@@ -126,11 +126,25 @@ bool loadGameStateFromFile(const char* filename,
     bool buildingFound=false;
     // now we are reading file line by line till the file is not finished 
     while (file.getline(line, MAX_LINE_LEN)){
+       int i=0;
+       while(line[i]!='\0'){
+       i++;
+       }
+       if(i>0 && line[i-1]=='\r'){
+       line[i-1]='\0';
+       }
     // finding heading of operator location 
     if (stringEquals(line,"---Operator Location---")){
         //checking if reading line got not successfull
         if (!file.getline(line, MAX_LINE_LEN)){
             return false;
+        }
+        int i=0;
+        while(line[i]!='\0'){
+           i++;
+        }
+        if(i>0&& line[i-1]=='\r'){
+            line[i-1]='\0';
         }
         location=0;
         while(line[location]!=':' && line[location]!='\0'){
@@ -157,6 +171,13 @@ bool loadGameStateFromFile(const char* filename,
         //now we are reading room here
         if (!file.getline(line,MAX_LINE_LEN)){
             return false;
+        }
+        int j=0;
+        while(line[j]!='\0'){
+           j++;
+        }
+        if(j>0 && line[j-1]=='\r'){
+            line[j-1]='\0';
         }
         location=0;
         while(line[location]!=':' && line[location]!='\0'){
@@ -186,6 +207,13 @@ bool loadGameStateFromFile(const char* filename,
         for (int i=0;i<3;i++){
             if(!file.getline(line,MAX_LINE_LEN)){
                 return false;
+            }
+            int j=0;
+            while(line[j]!='\0'){
+                j++;
+            }
+            if(j>0 && line[j-1]=='\r'){
+               line[j-1]='\0';
             }
             location=0;
             while(line[location]!=':' && line[location]!='\0'){
@@ -219,6 +247,13 @@ bool loadGameStateFromFile(const char* filename,
     else if(stringEquals(line,"---Equipment Manifest---")){
          if(!file.getline(line,MAX_LINE_LEN)){
             return false;}
+        int m=0;
+        while(line[m]!='\0'){
+           m++;
+        }
+        if(m>0 && line[m-1]=='\r'){
+            line[m-1]='\0';
+        }
         // Inventory label has 10 characters
         location=10;
         if(line[0]!='I' || line[1]!='n' || line[2]!='v' || line[3]!='e' || line[4]!='n' || line[5]!='t' ||line[6]!='o' || line[7]!='r' || line[8]!='y' ||line[9]!=':'){
@@ -239,6 +274,13 @@ bool loadGameStateFromFile(const char* filename,
     else if(stringEquals(line,"---Mission CheckPoint---")){
         if(!file.getline(line,MAX_LINE_LEN)){
             return false;
+        }
+        int j=0;
+        while(line[j]!='\0'){
+           j++;
+        }
+        if(j>0 && line[j-1]=='\r'){
+            line[j-1]='\0';
         }
         //this will help that correct objective line is being read
         if(line[0]!='O' || line[1]!='b' || line[2]!='j' ||line[3]!='e' || line[4]!='c' || line[5]!='t' ||line[6]!='i' || line[7]!='v' || line[8]!='e' ||line[9]!='s'){
@@ -267,6 +309,13 @@ bool loadGameStateFromFile(const char* filename,
     else if(stringEquals(line,"---Faculty Status---")){
         if(!file.getline(line, MAX_LINE_LEN)){
             return false;
+        }
+        int t=0;
+        while(line[t]!='\0'){
+           t++;
+        }
+        if(t>0 && line[t-1]=='\r'){
+            line[t-1]='\0';
         }
         if(line[0]!='E' || line[1]!='m' || line[2]!='e' ||line[3]!='r' || line[4]!='g' || line[5]!='e' ||line[6]!='n' || line[7]!='c' || line[8]!='y' ||line[9]!='T' || line[10]!='r' || line[11]!='i' || line[12]!='p' || line[13]!='s' || line[14]!=':'){
             return false;
@@ -299,14 +348,28 @@ bool loadGameStateFromFile(const char* filename,
         if(!file.getline(line,MAX_LINE_LEN)){
             return false;
         }
+        int n=0;
+        while(line[n]!='\0'){
+           n++;
+        }
+        if(n>0 && line[n-1]=='\r'){
+            line[n-1]='\0';
+        }
         if(!stringEquals(line,"Entity Counts:")){
             return false;
         }
         //reads ythe counts from each room 
         for(int i=0; i<NUM_FLOORS;i++){
-            if (!file.getline(line,MAX_LINE_LEN)){
-                return false;
+            if(!file.getline(line,MAX_LINE_LEN)){
+                 return false;
             }
+            int r=0;
+            while(line[r]!='\0'){
+               r++;
+            }
+            if(r>0 && line[r-1]=='\r'){
+               line[r-1]='\0';
+            } 
             location=0;
             for(int j=0;j<ROOMS_PER_FLOOR;j++){
                 while(line[location]==' '){
@@ -331,6 +394,13 @@ bool loadGameStateFromFile(const char* filename,
         if(!file.getline(line,MAX_LINE_LEN)){
             return false;
         }
+        int p=0;
+        while(line[p]!='\0'){
+           p++;
+        }
+        if(p>0 && line[p-1]=='\r'){
+            line[p-1]='\0';
+        }
         if(!stringEquals(line,"Room Entities:"))
             return false;
         //now reading entities of every room
@@ -338,6 +408,13 @@ bool loadGameStateFromFile(const char* filename,
             for (int j=0;j<ROOMS_PER_FLOOR;j++){
                 if (!file.getline(line,MAX_LINE_LEN)){
                     return false;
+                }
+                int q=0;
+                while(line[q] != '\0'){ 
+                    q++;
+                }
+                if(q>0 && line[q-1]=='\r'){
+                    line[q-1]='\0';
                 }
                 location=0;
                 for (int k=0;k<MAX_ENTITIES_PER_ROOM;k++){
