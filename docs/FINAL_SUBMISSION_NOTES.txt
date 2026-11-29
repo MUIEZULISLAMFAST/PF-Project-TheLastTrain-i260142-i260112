@@ -95,7 +95,7 @@ This provides evidence of consistent output for the tested sequence. It is not a
 
 Manual input-testing scenarios
 
-The file data/input-tests/README.txt documents manual scenarios designed to check:
+The file data/README_TESTS.txt documents manual scenarios designed to check:
 
 - Invalid user input
 - Out-of-range input
@@ -107,7 +107,7 @@ These scenarios are intended for manual execution and verification. They are not
 
 Generated output evidence
 
-The out/ directory contains a saved-game file and a game summary generated during an actual gameplay session. The included summary records a defeat result. It is provided as evidence of a real game run and is not presented as a successful victory.
+The out/ directory contains a saved-game file and a game summary generated during an actual gameplay session. The included summary records a victory (score 480) with a session audit. It is provided as evidence of a real game run and is not presented as a successful victory.
 
 6. DOCUMENTATION AND PRESENTATION
 
