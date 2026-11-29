@@ -1,0 +1,146 @@
+THE LAST TRAIN
+PROJECT SUBMISSION NOTES
+
+Course:  Programming Fundamentals  
+Project: The Last Train  
+Programming Language:** C++17  
+Group Members:
+- Roll Number: i260142
+- Roll Number: i260112
+
+ 1. PROJECT OVERVIEW
+
+The Last Train is a C++17 console-based game developed as a Programming Fundamentals project. The game places the player in an interconnected building where they must explore rooms, navigate available routes, interact with different objects, manage limited resources, and work toward completing the mission objectives.
+
+The project combines game logic, room connectivity, resource management, user interaction, and file handling within a text-based console environment. The program provides a menu-driven interface through which players can start a new game, interact with the game world, and continue a previously saved session.
+
+2. PROGRAMMING APPROACH
+
+The project is implemented using a **procedural programming approach**, with functionality divided into separate functions and modules.
+
+The implementation demonstrates the use of fundamental C++ concepts, including:
+
+- Functions and modular program design
+- Primitive data types and variables
+- One-dimensional and multidimensional arrays
+- Pointers and parameter passing
+- Conditional statements and loops
+- Character-based map and entity processing
+- File input and output
+- Input validation and game-state management
+
+The project uses primitive variables and arrays to represent and manage the game state. **Structs and object-oriented programming are not used**, in accordance with the instructor's requirement that structs are not allowed.
+
+This approach keeps the implementation aligned with the course requirements while maintaining a clear separation of responsibilities across the program.
+
+3. PROJECT STRUCTURE AND ORGANIZATION
+
+The project follows a modular directory structure that separates declarations, implementation, data, generated output, and documentation.
+
+Main project directories:
+
+- include/  
+  Contains header files declaring the program's configuration, game state, level management, simulation, physics, switches, logging, utility functions, and console interface.
+
+-src/core/  
+  Contains the C++ source files implementing the main program and its supporting functionality. Each module handles a specific part of the game.
+
+- data/  
+  Stores the building map, initial game state, and manual input-testing scenarios used to check different program situations.
+
+- out/  
+  Stores saved-game data and the generated game summary report.
+
+ docs/  
+  Contains the project architecture diagram, simulation flowchart, console-interface screenshot, and project submission notes.
+
+The project presentation is also included with the submitted project files to provide an additional overview of the implementation and its organization.
+
+ 4. BUILDING AND EXECUTING THE PROJECT
+
+The project is developed using the C++17 standard and can be compiled from the project root directory using:
+
+bash
+g++ -std=c++17 -Wall -Wextra -Iinclude src/core/*.cpp -o last_train
+
+
+The compiler options -Wall and -Wextra enable additional compiler warnings, helping identify potential issues during compilation.
+
+Run on Linux:
+
+bash
+./last_train
+
+Run on Windows PowerShell:
+
+powershell
+.\last_train.exe
+
+
+After successful compilation, the executable launches the console-based game menu. Players can follow the on-screen instructions to start a new game or continue from a previously saved game.
+
+5. TESTING AND VERIFICATION
+
+The project underwent compilation and practical checks to examine its build status, repeatability, and selected gameplay operations.
+
+Compilation verification
+
+The project was compiled using C++17 with the `-Wall` and `-Wextra` compiler options. The prepared build completed without compiler warnings.
+
+Repeatability verification
+
+A repeatability check was performed using the same starting location and the same short sequence of player commands across two runs. The resulting save-game files were compared and found to be byte-identical.
+
+This provides evidence of consistent output for the tested sequence. It is not a claim that every possible gameplay path or input combination has been exhaustively tested.
+
+Manual input-testing scenarios
+
+The file data/input-tests/README.txt documents manual scenarios designed to check:
+
+- Invalid user input
+- Out-of-range input
+- Invalid movement attempts
+- Saving the current game
+- Continuing from a previously saved game
+
+These scenarios are intended for manual execution and verification. They are not represented as an automated testing framework.
+
+Generated output evidence
+
+The out/ directory contains a saved-game file and a game summary generated during an actual gameplay session. The included summary records a defeat result. It is provided as evidence of a real game run and is not presented as a successful victory.
+
+6. DOCUMENTATION AND PRESENTATION
+
+Supporting documentation is included to make the project easier to understand, navigate, and demonstrate.
+
+The docs/ directory contains:
+
+- Project_Diagram.jpg  — illustrates the overall project architecture and the relationship between its main modules.
+- Flowchart.png — presents the high-level flow of the game and its major execution stages.
+- ConsoleUI.png  — provides a screenshot of the console interface.
+
+The accompanying presentation introduces the project, explains its programming approach and module organization, and summarizes its main functionality.
+
+Together, these materials provide an overview of both the program's internal organization and its user-facing operation.
+
+7. GROUP RESPONSIBILITIES AND PROJECT UNDERSTANDING
+
+Both group members, i260142 and i260112, should be familiar with the overall implementation and be prepared to explain the project's major components during the demonstration.
+
+The demonstration may involve explaining:
+
+- The overall program structure and execution flow
+- The purpose of individual functions and modules
+- The use of primitive variables and multidimensional arrays
+- Pointer usage and parameter passing
+- Building-map loading and room connectivity
+- Movement validation and game-state updates
+- Inventory and resource management
+- File handling for saving and continuing games
+- Input validation and selected testing scenarios
+
+Both members should be able to explain not only what the program does, but also how its main functions work together to produce the complete game.
+
+---
+
+END OF PROJECT SUBMISSION NOTES

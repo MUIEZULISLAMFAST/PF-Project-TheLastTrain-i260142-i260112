@@ -65,7 +65,7 @@ bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY], int& invent
     return false;
  }
  //score cannot be negative
- if (score<0){
+ if (score<0 || score>MAX_SCORE){
     return false;
  }
  //check weather already complted or not to avoid giving score bonus twice

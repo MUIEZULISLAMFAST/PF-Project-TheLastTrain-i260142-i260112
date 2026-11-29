@@ -272,6 +272,12 @@ bool handleMoveCommand(int targetFloor, int targetRoom,
                        const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
                        const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
                        int& emergencyTripsLeft, bool lift2Operational){
+if(horizontalConn==nullptr || inventory==nullptr ||currentFloor<1 || currentFloor>NUM_FLOORS ||
+   currentRoom<1 || currentRoom>ROOMS_PER_FLOOR ||inventoryCount<0 || inventoryCount>MAX_INVENTORY_CAPACITY ||emergencyTripsLeft<0 || emergencyTripsLeft>MAX_EMERGENCY_TRIPS ||
+   energy<0 || energy>MAX_ENERGY ||time<0 || time>MAX_TIME){
+    cout<<"Invalid movement data."<<endl;
+    return false;
+}
 //validation destinantions
 if(targetFloor<1 || targetFloor>NUM_FLOORS || targetRoom<1 || targetRoom>ROOMS_PER_FLOOR){
     cout<<"Entered destination is invalid "<<endl;
@@ -400,6 +406,13 @@ bool handleInspectCommand(int currentFloor, int currentRoom,
                           const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                           int entityCount,
                           bool objectives[NUM_OBJECTIVES], int& score){
+if(roomEntities==nullptr || objectives==nullptr ||
+   energy<0 || energy>MAX_ENERGY ||
+   time<0 || time>MAX_TIME ||
+   score<0 || score>MAX_SCORE){
+    cout<<"Invalid inspection data."<<endl;
+    return false;
+}
 //validation of current location parameter to function 
 if(currentFloor<1 || currentFloor>NUM_FLOORS || currentRoom>ROOMS_PER_FLOOR ||currentRoom<1){
     cout<<"Invalid Current Location";
@@ -496,8 +509,8 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
                           char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
                           bool objectives[NUM_OBJECTIVES]){
     //now firstly validate the parameters of functions
-    if(currentFloor<1 || currentFloor>NUM_FLOORS|| currentRoom<1 || currentRoom>ROOMS_PER_FLOOR|| entityCount<0 || entityCount>MAX_ENTITIES_PER_ROOM || inventoryCount<0 || inventoryCount>MAX_INVENTORY_CAPACITY || energy<0 || time<0 || score<0 || score>MAX_SCORE){
-        //displaying error
+    if(roomEntities==nullptr || inventory==nullptr || objectives==nullptr ||currentFloor<1 || currentFloor>NUM_FLOORS ||currentRoom<1 || currentRoom>ROOMS_PER_FLOOR ||     entityCount<0 || entityCount>MAX_ENTITIES_PER_ROOM ||inventoryCount<0 || inventoryCount>MAX_INVENTORY_CAPACITY ||
+    energy<0 || energy>MAX_ENERGY ||time<0 || time>MAX_TIME ||score<0 || score>MAX_SCORE){
         cout<<"Invalid collection data."<<endl;
         return false;
     }
@@ -532,9 +545,9 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
         return false;
     }
     //checking energy and time if player has enough to bear to collect entity
-    if(energy<-COST_ITEM_PICKUP_ENERGY || time<-COST_ITEM_PICKUP_TIME){
-        cout<<"Not Enough energy or time to collect this item."<<endl;
-        return false;
+    if(!automaticItem && (energy<-COST_ITEM_PICKUP_ENERGY || time<-COST_ITEM_PICKUP_TIME)){
+    cout<<"Not Enough energy or time to collect this item."<<endl;
+    return false;
     }
     if(itemSymbol==ENT_CABINET_TRAIN_KEY && !objectives[OBJ_CABINET_UNLOCKED]){
     cout<<"Unlock the cabinet first."<<endl;
@@ -588,8 +601,10 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
     }
     //now collecting item also apply energy /time cost so applying it
     //beause they are declared -ve in config so add will automaticaaly subtract 
-    energy+=COST_ITEM_PICKUP_ENERGY;
-    time+=COST_ITEM_PICKUP_TIME;
+    if(!automaticItem){
+        energy+=COST_ITEM_PICKUP_ENERGY;
+        time+=COST_ITEM_PICKUP_TIME;
+    }
     //now keeping score within bound 
     if(score>MAX_SCORE){
         score=MAX_SCORE;
@@ -607,10 +622,15 @@ bool handleUseCommand(char itemSymbol, int currentFloor, int currentRoom,
                       int& energy, int& time, int& score,
                       char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
                       bool objectives[NUM_OBJECTIVES]){
-if(inventory==nullptr || objectives==nullptr){
-    cout<<"Invalid Game Data"<<endl;
-    return false;
-}
+    if(inventory==nullptr || objectives==nullptr){
+        cout<<"Invalid Game Data"<<endl;
+        return false;
+    }
+
+    if(currentFloor<1 || currentFloor>NUM_FLOORS ||currentRoom<1 || currentRoom>ROOMS_PER_FLOOR ||energy<0 || energy>MAX_ENERGY ||time<0 || time>MAX_TIME ||score<0 || score>MAX_SCORE ||inventoryCount<0 || inventoryCount>MAX_INVENTORY_CAPACITY){
+        cout<<"Invalid Game Data."<<endl;
+        return false;
+    }
 //again validating all functions parameter
 if(currentFloor<1 || currentFloor>NUM_FLOORS || currentRoom>ROOMS_PER_FLOOR || currentRoom<1 || energy<0 || time<0 || score<0 || score>MAX_SCORE ||inventoryCount<0 || inventoryCount>MAX_INVENTORY_CAPACITY){
     cout<<"Invalid Game Data."<<endl;
