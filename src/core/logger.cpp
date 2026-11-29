@@ -6,6 +6,34 @@
 using namespace std;
 // File persistence for savegame.txt and game_summary.txt using primitive variables
 
+void startSessionAudit(const char* filename){
+    if(filename==nullptr){
+        return;
+    }
+    ofstream file(filename);
+    if(!file.is_open()){
+        return;
+    }
+    file<<"===== SESSION AUDIT =====" << endl;
+    file<<"Action | Floor | Room | Energy | Time | Score" << endl;
+    file.close();
+}
+void logSessionAudit(const char* filename,
+                     const char* action,
+                     int playerFloor, int playerRoom,
+                     int energy, int time, int score){
+    if(filename==nullptr || action==nullptr ||playerFloor < 1 || playerFloor > NUM_FLOORS ||playerRoom < 1 || playerRoom > ROOMS_PER_FLOOR ||energy < 0 || energy > MAX_ENERGY ||
+       time < 0 || time > MAX_TIME ||score < 0 || score > MAX_SCORE){
+        return;
+    }
+    ofstream file(filename, ios::app);
+    if(!file.is_open()){
+        return;
+    }
+    file << action << " | "<< playerFloor << " | "<< playerRoom << " | "<< energy << " | "<< time << " | "<< score << endl;
+    file.close();
+}
+
 bool saveGameStateToFile(const char* filename,
                          int playerFloor, int playerRoom,
                          int energy, int time, int score,
@@ -562,6 +590,15 @@ file<<setfill('=')<<setw(40)<<""<<endl;
     file<<setfill(' ')<<setw(10)<<" END OF GAME SUMMARY REPORT " << endl;
     file<<setfill('=')<<setw(45)<<""<<endl;
     // Closing file after committing all changes 
+    file << "\n--- Session Audit ---\n";
+    ifstream audit("out/session_audit.txt");
+    if(audit.is_open()){
+        file << audit.rdbuf();
+        audit.close(); 
+    }
+    else{
+        file << "No session audit available.\n";
+    }
     file.close();
     if(file.fail()){
         return;

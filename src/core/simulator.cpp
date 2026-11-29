@@ -42,6 +42,7 @@ for(int i=0; i<NUM_FLOORS;i++){
 //validating starting room and floor not there because only user entered room should be checked not the save on we have validation in main 
 //after all validation now runn the game
 bool runningStatus=true;
+startSessionAudit("out/session_audit.txt");
 bool inspected[NUM_FLOORS][ROOMS_PER_FLOOR]={};
 //we want it beacuse we want player to perform multiple actions e.g move, inspect,collect item etc etc 
 while(runningStatus){
@@ -112,13 +113,23 @@ while(runningStatus){
         break;
     }
     // function check weather movement is actually possible or not if allowed it updates players location and resources
-    handleMoveCommand(targetFloor,targetRoom,playerFloor,playerRoom,energy,time,horizontalConn,inventory,inventoryCount,emergencyTripsLeft,objectives[OBJ_LIFT2_ACTIVE]);
+    bool moved = handleMoveCommand(targetFloor,targetRoom,playerFloor,playerRoom,
+                               energy,time,horizontalConn,inventory,
+                               inventoryCount,emergencyTripsLeft,
+                               objectives[OBJ_LIFT2_ACTIVE]);
+
+    if(moved){
+       logSessionAudit("out/session_audit.txt","MOVE",
+                    playerFloor,playerRoom,energy,time,score);
+    }
     break;}
     //objective[9] is liftoperational20
     case 2:
     //the inspection handeler process inspection , resource costs , and anyother applicable rewars
     if(handleInspectCommand(playerFloor,playerRoom,energy,time,roomEntities,entityCounts[playerFloor-1][playerRoom-1],objectives,score)){
-        inspected[playerFloor-1][playerRoom-1]=true;
+    inspected[playerFloor-1][playerRoom-1]=true;
+    logSessionAudit("out/session_audit.txt","INSPECT",
+                    playerFloor,playerRoom,energy,time,score);
     }
     break;
     case 3:{
@@ -159,7 +170,14 @@ while(runningStatus){
     //checking which caracter player selected
     char selectedItem=roomEntities[playerFloor-1][playerRoom-1][selected-1];
     //this function will deal with logic later like removal of entiy if user selected it and multiple more rules 
-    handleCollectCommand(selectedItem,playerFloor,playerRoom,energy,time,score,roomEntities,entityCounts[playerFloor-1][playerRoom-1],inventory,inventoryCount,objectives);
+    bool collected = handleCollectCommand(selectedItem,playerFloor,playerRoom,
+                                      energy,time,score,roomEntities,
+                                      entityCounts[playerFloor-1][playerRoom-1],
+                                      inventory,inventoryCount,objectives);
+    if(collected){
+    logSessionAudit("out/session_audit.txt","COLLECT",
+                    playerFloor,playerRoom,energy,time,score);
+    }
     break; }
     case 4: {
     //validation
@@ -191,7 +209,12 @@ while(runningStatus){
     //selected item storage
     char selectedItem=inventory[selected-1];
     //this handeler will decide weather this selected item can be used in current situation  or not e.g cat carrier cannot unlock door 
-    handleUseCommand(selectedItem,playerFloor,playerRoom,energy,time,score,inventory,inventoryCount,objectives);
+    bool used = handleUseCommand(selectedItem,playerFloor,playerRoom,
+                             energy,time,score,inventory,inventoryCount,objectives);
+    if(used){
+         logSessionAudit("out/session_audit.txt","USE_ITEM",
+                    playerFloor,playerRoom,energy,time,score);
+    }
     break;}
     case 5:{
     //we created a array to store entered code
@@ -204,7 +227,13 @@ while(runningStatus){
         break;
     }
     //this handler will check code,logic and other conditions
-    handleUnlockCabinetCommand(enterCode,playerFloor,playerRoom,objectives,score,roomEntities,entityCounts[playerFloor-1][playerRoom-1]);
+    bool unlocked = handleUnlockCabinetCommand(enterCode,playerFloor,playerRoom,
+                                           objectives,score,roomEntities,
+                                           entityCounts[playerFloor-1][playerRoom-1]);
+    if(unlocked){
+         logSessionAudit("out/session_audit.txt","UNLOCK_CABINET",
+                    playerFloor,playerRoom,energy,time,score);
+    }
     break;
     }
     case 6: {

@@ -19,6 +19,12 @@ bool loadGameStateFromFile(const char* filename,
                            bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
                            char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                            int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]);
+void startSessionAudit(const char* filename);
+
+void logSessionAudit(const char* filename,
+                     const char* action,
+                     int playerFloor, int playerRoom,
+                     int energy, int time, int score);
 
 void writeGameSummaryReport(const char* filename,
                             int score, int remainingEnergy, int remainingTime,
