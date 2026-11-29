@@ -67,9 +67,10 @@ while(runningStatus){
     //entitycounts this select entity count for players current room
     //displaying the menu to player in game 
     cout<<"\n----------- GAME MENU -----------"<<endl;
-    cout<<"1. Move       2. Inspect       3. Interact"<<endl;
-    cout<<"4. Inventory  5. Objectives    6. Save Game"<<endl; 
-    cout<<"7. Load Game  8. Help           9. View Map"<<endl;
+    cout<<"1. Move       2. Inspect       3. Collect"<<endl;
+    cout<<"4. Use Item   5. Unlock Cabinet   6. Objectives"<<endl;
+    cout<<"7. Save Game  8. Quit          9. View Map"<<endl;
+    cout<<"0. Status"<<endl;
     cout<<"----------------------------------"<<endl;
     //Valid input: proceeds to the correct case.
     //Invalid input: sets choice to -1, so the default case handles it.
@@ -122,10 +123,10 @@ while(runningStatus){
     break;
     case 3:{
     //but before we should make sure that the room already not inspected
-    if(!inspected[playerFloor-1][playerRoom-1]){
+    /*if(!inspected[playerFloor-1][playerRoom-1]){
     cout<<"\nInspect this room first."<<endl;
     break;
-    }
+    }*/
     //first check no of entities in current room 
     int currentCount=entityCounts[playerFloor-1][playerRoom-1];
     //if no entity then breaks with suitable statment
@@ -195,7 +196,7 @@ while(runningStatus){
     case 5:{
     //we created a array to store entered code
     char enterCode[MAX_LINE_LEN];
-    cout<<"\nEnter canbniet Code";
+    cout<<"\nEnter canbniet Code: ";
     if(!(cin>>setw(MAX_LINE_LEN)>>enterCode)){
         cin.clear();
         cin.ignore(1000,'\n');
@@ -637,7 +638,7 @@ else if(itemSymbol==ENT_FUSE){
 }
 else if(itemSymbol==ENT_CABINET_TRAIN_KEY){
     requiredFloor=5;
-    requiredRoom=1;
+    requiredRoom=2;
 }
 else{
     cout<<"This item cannot be used."<<endl;
@@ -818,12 +819,7 @@ bool checkEndConditions(int energy, int time, const bool objectives[NUM_OBJECTIV
         }
         //if no ending condition false the nwill return false to indentity that keep game running 
     return false;
-    }
-
-
-
-
-
+}
 
 
 

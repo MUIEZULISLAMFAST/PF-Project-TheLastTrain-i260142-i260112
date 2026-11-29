@@ -14,7 +14,7 @@ bool saveGameStateToFile(const char* filename,
                          const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                          const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]){
 //as per always validation comes first
-if(filename==nullptr || playerFloor<1 || playerFloor>NUM_FLOORS ||playerRoom<1 || playerRoom>ROOMS_PER_FLOOR || energy<0 || energy>MAX_ENERGY ||time<0 || time>MAX_TIME ||score<0 || score>MAX_SCORE ||inventory==nullptr ||inventoryCount<0 ||inventoryCount>MAX_INVENTORY_CAPACITY ||objectives==nullptr ||emergencyTripsLeft<0 || emergencyTripsLeft>2 ||roomEntities==nullptr || entityCounts==nullptr){
+if(filename==nullptr || playerFloor<1 || playerFloor>NUM_FLOORS ||playerRoom<1 || playerRoom>ROOMS_PER_FLOOR || energy<0 || energy>MAX_ENERGY ||time<0 || time>MAX_TIME ||score<0 || score>MAX_SCORE ||inventory==nullptr ||inventoryCount<0 ||inventoryCount>MAX_INVENTORY_CAPACITY ||objectives==nullptr ||emergencyTripsLeft<0 || emergencyTripsLeft>MAX_EMERGENCY_TRIPS ||roomEntities==nullptr || entityCounts==nullptr){
     return false;
 }
 //validating the no of entities in the entity room
@@ -360,7 +360,7 @@ if(!locationFound || !survivalFound || !inventoryFound || !objectivesFound ||!fa
     return false;
 }
 // Check loaded values.
-if (instantFloor<1 || instantFloor>NUM_FLOORS || instantRoom<1 || instantRoom> ROOMS_PER_FLOOR || instantEnergy<0 || instantEnergy>MAX_ENERGY ||instantTime<0 || instantTime>MAX_TIME || instantScore<0 || instantScore>MAX_SCORE ||instantEmergencyTrips <0 || instantEmergencyTrips>2){
+if (instantFloor<1 || instantFloor>NUM_FLOORS || instantRoom<1 || instantRoom> ROOMS_PER_FLOOR || instantEnergy<0 || instantEnergy>MAX_ENERGY ||instantTime<0 || instantTime>MAX_TIME || instantScore<0 || instantScore>MAX_SCORE ||instantEmergencyTrips <0 || instantEmergencyTrips>MAX_EMERGENCY_TRIPS){
     return false;
 }
    //now validating entity counts

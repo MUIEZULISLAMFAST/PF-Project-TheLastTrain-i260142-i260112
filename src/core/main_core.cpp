@@ -56,7 +56,6 @@ int main() {
     if(gameChoice==1){
     bool validStartingRoom = false;
     while(!validStartingRoom){
-    cout<<"Choose starting floor (1-"<<NUM_FLOORS<<"): ";
     int status=validateInput("Enter starting floor: ", 1, NUM_FLOORS, playerFloor);
     if(status==-1){
         return 0; 
@@ -64,7 +63,6 @@ int main() {
     if(status==0){
         continue;
     }
-    cout<<"Choose starting room (1-"<<ROOMS_PER_FLOOR<<"): ";
     status=validateInput("Enter starting room: ", 1, ROOMS_PER_FLOOR, playerRoom);
     if(status==-1){
     return 0;
@@ -83,7 +81,6 @@ int main() {
         validStartingRoom=true;
     }
     }
-    cin.ignore(1000,'\n');
     if (!loadInitialState(initStateFile, playerFloor, playerRoom, energy, time, score,
                           inventory, inventoryCount, objectives, emergencyTripsLeft)) {
         std::cerr << "Error: Could not load " << initStateFile << "\n";
